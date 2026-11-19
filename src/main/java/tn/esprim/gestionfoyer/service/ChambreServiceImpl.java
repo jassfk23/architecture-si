@@ -1,6 +1,5 @@
 package tn.esprim.gestionfoyer.service;
 
-
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,19 +8,17 @@ import tn.esprim.gestionfoyer.repository.ChambreRepository;
 
 import java.util.List;
 
-import static org.antlr.v4.runtime.tree.xpath.XPath.findAll;
-
-@AllArgsConstructor
 @Service
-public class ChambreServiceImpl implements IChambreService {
-
-
+@AllArgsConstructor
+public class ChambreServiceImpl implements IChambreService{
+    @Autowired
     private ChambreRepository chambreRepository;
 
     @Override
     public List<Chambre> retrieveAllChambres() {
         return chambreRepository.findAll();
     }
+
 
     @Override
     public Chambre retrieveChambre(Long chambreId) {
@@ -36,7 +33,6 @@ public class ChambreServiceImpl implements IChambreService {
     @Override
     public void removeChambre(Long chambreId) {
         chambreRepository.deleteById(chambreId);
-
     }
 
     @Override
