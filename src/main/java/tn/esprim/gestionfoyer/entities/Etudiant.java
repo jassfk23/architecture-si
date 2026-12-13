@@ -1,6 +1,7 @@
 package tn.esprim.gestionfoyer.entities;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Entity;
 import lombok.*;
@@ -30,6 +31,7 @@ public class Etudiant implements Serializable {
     private String ecole;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date dateNaissance;
+    @JsonIgnore
     @ManyToMany(mappedBy = "etudiants" , cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Reservation> reservations ;
 }

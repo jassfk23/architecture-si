@@ -1,5 +1,7 @@
 package tn.esprim.gestionfoyer.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -8,6 +10,8 @@ import tn.esprim.gestionfoyer.service.BlocServiceImpl;
 
 import java.util.List;
 
+
+@Tag(name = "Gestion de blocs")
 @AllArgsConstructor
 @RestController
 @RequestMapping("/bloc")
@@ -16,19 +20,23 @@ public class BlocRestController {
     @Autowired
     private BlocServiceImpl blocService;
 
+    @Operation(description = "Recuperer tous les blocs")
     @GetMapping("/retrieve-all-blocs")
     public List<Bloc> getBlocs() {
-        return blocService.retrieveAllBlocs();
+        List<Bloc> listBlocs = blocService.retrieveAllBlocs();
+        return listBlocs;
     }
 
     @GetMapping("/retrieve-bloc/{blocId}")
     public Bloc retrieveBloc(@PathVariable Long blocId) {
-        return blocService.retrieveBloc(blocId);
+        Bloc bloc = blocService.retrieveBloc(blocId);
+        return bloc;
     }
 
     @PostMapping("/add-bloc")
     public Bloc addBloc(@RequestBody Bloc b) {
-        return blocService.addBloc(b);
+        Bloc bloc = blocService.addBloc(b);
+        return bloc;
     }
 
     @DeleteMapping("/remove-bloc/{blocId}")

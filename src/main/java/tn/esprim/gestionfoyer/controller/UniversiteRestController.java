@@ -14,6 +14,8 @@ public class UniversiteRestController {
     @Autowired
     private UniversiteServiceImpl universiteService;
 
+
+
     @GetMapping("/retrieve-all-universites")
     public List<Universite> getUniversites() {
         return universiteService.retrieveAllUniversites();

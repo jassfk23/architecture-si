@@ -3,6 +3,8 @@ package tn.esprim.gestionfoyer.service;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprim.gestionfoyer.entities.Bloc;
 import tn.esprim.gestionfoyer.entities.Chambre;
@@ -12,12 +14,13 @@ import tn.esprim.gestionfoyer.repository.ChambreRepository;
 import java.util.HashSet;
 import java.util.List;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class BlocServiceImpl implements IBlocService {
 
-    private BlocRepository blocRepository;
-    private ChambreRepository chambreRepository;
+    private final BlocRepository blocRepository;
+    private final ChambreRepository chambreRepository;
 
     @Override
     @Transactional
@@ -33,11 +36,13 @@ public class BlocServiceImpl implements IBlocService {
 
         for (Chambre chambre : chambres) {
             if (chambre.getBloc() != null
-                    && !chambre.getBloc().getIdBloc().equals(idBloc))
+                    && !chambre.getBloc().getIdBloc().equals(idBloc)) {
                 throw new IllegalStateException(
-                        "la chambre " + chambre.getNumeroChambre()
-                        + "est deja affectee à un autre bloc.");
+                        "La chambre " + chambre.getNumeroChambre()
+                                + " est deja affectee a un autre bloc.");
+            }
         }
+
         for (Chambre chambre : chambres) {
             chambre.setBloc(bloc);
         }
@@ -45,15 +50,16 @@ public class BlocServiceImpl implements IBlocService {
         return bloc;
     }
 
-    @Transactional
     @Override
+    @Transactional
     public List<Bloc> retrieveAllBlocs() {
         return blocRepository.findAll();
     }
 
     @Override
     public Bloc retrieveBloc(Long blocId) {
-        return blocRepository.findById(blocId).get();
+        return blocRepository.findById(blocId)
+                .orElseThrow(() -> new EntityNotFoundException("Bloc introuvable : " + blocId));
     }
 
     @Override
@@ -69,5 +75,26 @@ public class BlocServiceImpl implements IBlocService {
     @Override
     public Bloc modifyBloc(Bloc bloc) {
         return blocRepository.save(bloc);
+    }
+
+    @Scheduled(cron = "*/15 * * * * *")
+    @Transactional
+    public void listeChabresParBloc() {
+        List<Bloc> blocs = blocRepository.findAll();
+        if (blocs.isEmpty()) {
+            log.info("Aucun bloc enregistre dans la base de donnees");
+            return;
+        }
+        for (Bloc bloc : blocs) {
+            log.info("Bloc => {} ayant une capacite {}", bloc.getNomBloc(), bloc.getCapaciteBloc());
+            if (bloc.getChambres() == null || bloc.getChambres().isEmpty()) {
+                log.info("Pas de chambre disponible dans ce bloc");
+            } else {
+                log.info("La liste des chambres pour ce bloc :");
+                bloc.getChambres().forEach(chambre ->
+                        log.info("NumChambre: {} type: {}", chambre.getNumeroChambre(), chambre.getTypeC()));
+            }
+            log.info("******************************");
+        }
     }
 }
